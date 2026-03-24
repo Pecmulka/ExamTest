@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <h3>Привет {{ user.username }}</h3>
+  <a href="{% url 'logout' %}">Выйти</a>
+  {% else %}
+  <a href="{% url 'login' %}">Войти</a>
+  {% endif %}
+  <form method="get">
+    <input name="search" placeholder="Поиск">
+
+    <select name="sort">
+      <option value="title" {% if sort == "title" %}selected{% endif %}>А-Я</option>
+      <option value=-title" {% if sort == "-title" %}selected{% endif %}>Я-А</option>
+      <option value="year" {% if sort == "year" %}selected{% endif %}>Возрастание</option>
+      <option value="-year" {% if sort == "-year" %}selected{% endif %}>Убывание</option>
+    </select>
+
+    <select name="filter">
+      <option value="">Все авторы</option>
+      {% for author in authors %}
+      <option value="{{ author.id }}" {% if filter == "{{ author.id }}" %}selected{% endif %}>{{ author.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Применить</button>
+  </form>
+  <a href="{% url 'book_add' %}">Добавить книгу</a>
+  <table>
+    <tr>
+      <th>Имя</th>
+      <th>Год</th>
+      <th>Автор</th>
+    </tr>
+    {% for book in books %}
+    <tr>
+      <td>{{ book.title }}</td>
+      <td>{{ book.year }}</td>
+      <td>{% for a in book.authors.all %}
+      {{ a.name }}
+      {% endfor %}
+      </td>
+      <td>
+        <form method="post" action="{% url 'book_delete' book.pk %}"
+              onsubmit="return confirm('Удалить {{ book.titler }}?')">
+          {% csrf_token %}
+          <button type="submit">Удалить</button>
+        </form>
+      </td>
+      <td><a href="{% url 'book_edit' book.pk %}">Редактировать</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
